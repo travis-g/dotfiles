@@ -1,4 +1,4 @@
-for file in ~/.bash.d/{envs,shell,aliases,functions,init}; do
+for file in ~/.bash.d/{env,shell,aliases,functions,init}; do
   [[ -f $file ]] && source "$file"
 done
 

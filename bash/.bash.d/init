@@ -10,3 +10,7 @@ if command -v fzf &> /dev/null; then
     source /usr/share/fzf/key-bindings.bash
   fi
 fi
+
+if command -v rex &> /dev/null; then
+  eval "$(rex completion bash)"
+fi

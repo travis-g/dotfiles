@@ -49,6 +49,14 @@ if command -v jj 1>/dev/null 2>&1; then
   source <(COMPLETE=zsh jj)
 fi
 
+if command -v rex 1>/dev/null 2>&1; then
+  source <(rex completion zsh)
+fi
+
+if command -v zoxide &> /dev/null; then
+  eval "$(zoxide init zsh)"
+fi
+
 # NVM
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
@@ -62,3 +70,6 @@ case ":$PATH:" in
 esac
 # pnpm end
 export PATH="/usr/local/opt/rustup/bin:$PATH"
+
+# opencode
+export PATH=/Users/t/.opencode/bin:$PATH

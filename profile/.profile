@@ -1,6 +1,6 @@
 #!/bin/sh
-export PATH="$PATH:~/bin"
-export PATH="$PATH:~/.local/bin"
+export PATH="$PATH:$HOME/bin"
+export PATH="$PATH:$HOME/.local/bin"
 export PATH="$PATH:."
 export PATH=~/.rvm/gems/ruby-3.3.6/bin:$PATH
 

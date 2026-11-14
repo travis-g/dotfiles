@@ -18,6 +18,25 @@ command -v eza > /dev/null && {
 }
 command -v fzf >/dev/null && alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
 
+if command -v zoxide &> /dev/null; then
+  alias cd="zd"
+  zd() {
+    if (( $# == 0 )); then
+      builtin cd ~ || return
+    elif [[ -d $1 ]]; then
+      builtin cd "$1" || return
+    else
+      if ! z "$@"; then
+        echo "Error: Directory not found"
+        return 1
+      fi
+
+      printf "\U000F17A9 "
+      pwd
+    fi
+  }
+fi
+
 # Coloring
 alias dir='dir --color=auto'
 alias grep='grep --color=auto'
@@ -27,6 +46,17 @@ alias egrep='egrep --color=auto'
 ## }}}
 
 ## FUNCTIONS {{{
+
+# ssh wrapper to change the background color of the terminal when SSHing
+ssh() {
+    # default to an SSH color if not set
+    SSH_COLOR="${SSH_COLOR:-#000080}"
+    printf '\e]11;%s\a' "$SSH_COLOR" # set background
+    export TERM=xterm-256color
+    command ssh "$@"
+    printf '\e]110\a' # reset foreground
+    printf '\e]111\a' # reset background
+}
 
 # sponge command that doesn't require installing moreutils
 sponge() {
@@ -57,16 +87,13 @@ command -v nvim > /dev/null && {
 
 ## }}}
 
-## ALIASES {{
+## ALIASES {{{
 
 # Convenience
 alias roll="dice eval"
 
 # Annoyance
 alias mastoctl="madonctl"
-
-# Kitty TERM
-alias ssh="TERM=xterm ssh"
 
 ## }}}
 

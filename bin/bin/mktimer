@@ -1,0 +1,206 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: mktimer [OPTIONS] [--] [NAME] [SCHEDULE] [COMMAND...]
+
+Create a systemd service/timer pair in the current directory.
+Missing required values are prompted interactively with gum.
+
+Options:
+  -n, --name NAME          Timer/unit base name
+  -s, --schedule SCHEDULE  systemd OnCalendar expression
+  -c, --command COMMAND    Command for ExecStart (quote as one argument)
+  -d, --description TEXT   Unit description (default: "Run NAME")
+  -f, --force              Overwrite existing .service/.timer files
+  -h, --help               Show this help
+
+Examples:
+  mktimer
+  mktimer backup daily '/home/t/bin/backup.sh'
+  mktimer -n backup -s '*-*-* 02:00:00' -c '/home/t/bin/backup.sh'
+
+After creating the files:
+  systemd-analyze calendar 'SCHEDULE' --iterations=3
+  sudo cp NAME.service NAME.timer /etc/systemd/system/
+  sudo systemctl daemon-reload && sudo systemctl enable --now NAME.timer
+EOF
+}
+
+die() {
+    echo "Error: $*" >&2
+    exit 1
+}
+
+NAME=""
+SCHEDULE=""
+COMMAND=""
+DESCRIPTION=""
+FORCE=false
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -n|--name)
+            NAME="$2"
+            shift 2
+            ;;
+        -s|--schedule)
+            SCHEDULE="$2"
+            shift 2
+            ;;
+        -c|--command)
+            COMMAND="$2"
+            shift 2
+            ;;
+        -d|--description)
+            DESCRIPTION="$2"
+            shift 2
+            ;;
+        -f|--force)
+            FORCE=true
+            shift
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        --)
+            shift
+            break
+            ;;
+        -*)
+            die "Unknown option: $1"
+            ;;
+        *)
+            break
+            ;;
+    esac
+done
+
+# Positional fallback
+if [ -z "$NAME" ] && [ "$#" -gt 0 ]; then
+    NAME="$1"
+    shift
+fi
+if [ -z "$SCHEDULE" ] && [ "$#" -gt 0 ]; then
+    SCHEDULE="$1"
+    shift
+fi
+if [ -z "$COMMAND" ] && [ "$#" -gt 0 ]; then
+    COMMAND="$*"
+    set --
+fi
+
+# If any required value is still missing but stdin is not a TTY, read them in
+# order from stdin before falling back to gum.
+if [ ! -t 0 ]; then
+    read_missing() {
+        local var_name="$1"
+        local prompt="$2"
+        if [ -z "${!var_name}" ]; then
+            local value
+            read -r value <&3 || true
+            printf >&2 '%s%s\n' "$prompt" "$value"
+            printf -v "$var_name" '%s' "$value"
+        fi
+    }
+    exec 3<&0
+    read_missing NAME 'Timer name: '
+    read_missing SCHEDULE 'OnCalendar expression: '
+    read_missing COMMAND 'Command to run: '
+    read_missing DESCRIPTION 'Description: '
+    exec 3<&-
+fi
+
+gum_input() {
+    local prompt="$1"
+    local placeholder="${2:-}"
+    if [ -t 0 ]; then
+        gum input --prompt "$prompt" --placeholder "$placeholder"
+    else
+        read -r line
+        printf '%s\n' "$line"
+    fi
+}
+
+gum_choose() {
+    if [ -t 0 ]; then
+        gum choose "$@"
+    else
+        # In non-TTY mode we already read SCHEDULE from stdin; this path is a no-op fallback.
+        echo "$1"
+    fi
+}
+
+if command -v gum >/dev/null 2>&1; then
+    if [ -z "$NAME" ]; then
+        NAME="$(gum_input 'Timer name: ' 'backup')"
+    fi
+    if [ -z "$SCHEDULE" ]; then
+        SCHEDULE="$(gum_choose 'hourly' 'daily' 'weekly' 'monthly' '*-*-* 02:00:00' 'custom')"
+        if [ "$SCHEDULE" = 'custom' ]; then
+            SCHEDULE="$(gum_input 'OnCalendar expression: ' '*-*-* 02:00:00')"
+        fi
+    fi
+    if [ -z "$COMMAND" ]; then
+        COMMAND="$(gum_input 'Command to run: ' '/home/t/bin/backup.sh')"
+    fi
+    if [ -z "$DESCRIPTION" ]; then
+        DESCRIPTION="$(gum_input 'Description: ' "Run $NAME")"
+    fi
+else
+    [ -n "$NAME" ] || die "--name is required (or install gum for prompts)"
+    [ -n "$SCHEDULE" ] || die "--schedule is required (or install gum for prompts)"
+    [ -n "$COMMAND" ] || die "--command is required (or install gum for prompts)"
+fi
+
+[ -n "$NAME" ] || die "Name is required"
+[ -n "$SCHEDULE" ] || die "Schedule is required"
+[ -n "$COMMAND" ] || die "Command is required"
+
+if [[ ! "$NAME" =~ ^[a-zA-Z0-9:_.-]+$ ]]; then
+    die "Invalid name: $NAME"
+fi
+
+if [ -z "$DESCRIPTION" ]; then
+    DESCRIPTION="Run $NAME"
+fi
+
+SERVICE_FILE="$NAME.service"
+TIMER_FILE="$NAME.timer"
+
+if [ "$FORCE" != true ]; then
+    [ ! -e "$SERVICE_FILE" ] || die "$SERVICE_FILE already exists (use --force to overwrite)"
+    [ ! -e "$TIMER_FILE" ] || die "$TIMER_FILE already exists (use --force to overwrite)"
+fi
+
+cat > "$SERVICE_FILE" <<EOF
+[Unit]
+Description=$DESCRIPTION
+
+[Service]
+Type=oneshot
+ExecStart=$COMMAND
+StandardOutput=journal
+StandardError=journal
+EOF
+
+cat > "$TIMER_FILE" <<EOF
+[Unit]
+Description=$DESCRIPTION timer
+
+[Timer]
+OnCalendar=$SCHEDULE
+Persistent=true
+Unit=$SERVICE_FILE
+
+[Install]
+WantedBy=timers.target
+EOF
+
+echo "Created: $SERVICE_FILE, $TIMER_FILE"
+echo ""
+echo "Validate schedule:  systemd-analyze calendar '$SCHEDULE' --iterations=3"
+echo "Install:            sudo cp $SERVICE_FILE $TIMER_FILE /etc/systemd/system/"
+echo "Enable:             sudo systemctl daemon-reload && sudo systemctl enable --now $TIMER_FILE"

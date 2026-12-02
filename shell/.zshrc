@@ -14,9 +14,9 @@ done
 zsh_syntax_highlighting=/usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 [[ -f "$zsh_syntax_highlighting" ]] && source "$zsh_syntax_highlighting"
 
-# Enable command completion & colored prompt
-autoload -U compinit promptinit colors
-compinit
+# Enable colored prompt. Completion (compinit) is run by oh-my-zsh below,
+# after its fpath setup — running it here too would double-initialize it.
+autoload -U promptinit colors
 promptinit
 colors
 

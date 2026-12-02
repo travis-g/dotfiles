@@ -1,0 +1,38 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "opencode-go/deepseek-v4-pro",
+  "agents": {
+    "plan": {
+      "model": "opencode-go/muse-spark-1.3-contributor"
+    },
+    "build": {
+      "model": "opencode-go/deepseek-v4-pro"
+    },
+    "build-large": {
+      "model": "opencode-go/kimi-k2.7-code"
+    }
+  },
+  "plugins": [
+    "billion-context"
+  ],
+  "providers": {
+    "opencode-go": {
+      "models": {
+        "iceman-contributor-free": {
+          "disabled": true
+        }
+      }
+    },
+    "opencode": {
+      "models": {
+        "iceman-contributor-free": {
+          "disabled": true
+        }
+      }
+    }
+  },
+  "compaction": {
+    "auto": false
+  },
+  "theme": "system"
+}

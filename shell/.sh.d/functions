@@ -1,0 +1,90 @@
+#!/usr/bin/env sh
+# ~/.sh.d/functions — functions (and their aliases) shared by bash and zsh (POSIX sh).
+# Note: `\cd` below escapes the `cd` alias (zd) to avoid self-recursion.
+
+# zoxide-aware cd
+if command -v zoxide >/dev/null 2>&1; then
+  alias cd='zd'
+  zd() {
+    if [ "$#" -eq 0 ]; then
+      \cd "$HOME" || return
+    elif [ -d "$1" ]; then
+      \cd "$1" || return
+    else
+      if ! z "$@"; then
+        echo "Error: Directory not found"
+        return 1
+      fi
+      printf "\U000F17A9 "
+      pwd
+    fi
+  }
+fi
+
+# sponge command that doesn't require installing moreutils
+if ! command -v sponge >/dev/null 2>&1; then
+  sponge() {
+    temp=$(mktemp) || { echo "mktemp: failed to create temp file" >&2; return 1; }
+    trap 'rm -f "$temp"' EXIT
+    cat > "$temp"
+
+    if [ "$#" -eq 0 ]; then
+      cat "$temp"
+    else
+      cat "$temp" > "$1"
+    fi
+
+    rm -f "$temp"
+  }
+fi
+
+# Use neovim if available
+if command -v nvim >/dev/null 2>&1; then
+  alias vim='nvim'
+  n() {
+    if [ "$#" -eq 0 ]; then nvim .; else nvim "$@"; fi
+  }
+fi
+
+# yazi: cd into its last directory on exit
+if command -v yazi >/dev/null 2>&1; then
+  y() {
+    tmp=$(mktemp -t "yazi-cwd.XXXXXX")
+    command yazi "$@" --cwd-file="$tmp"
+    if cwd=$(cat "$tmp") && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+      \cd "$cwd" || return
+    fi
+    rm -f "$tmp"
+  }
+fi
+
+# try: lazy-init wrapper
+if command -v try >/dev/null 2>&1; then
+  try() {
+    unset -f try
+    eval "$(command try init "$HOME/git/tries")"
+    try "$@"
+  }
+fi
+
+# wrapper to change the background color of the terminal when SSHing (Ghostty)
+ssh() {
+  # default to an SSH color if not set
+  SSH_COLOR="${SSH_COLOR:-#000080}"
+  printf '\e]11;%s\a' "$SSH_COLOR" # set background
+  export TERM=xterm-256color
+  command ssh "$@"
+  printf '\e]110\a' # reset foreground
+  printf '\e]111\a' # reset background
+}
+
+mime() {
+  file -b --mime-type "$@"
+}
+
+# Compression
+compress() {
+  tar -czvf "${1%/}.tar.gz" "${1%/}"
+}
+
+# vim: set ft=sh ts=2 sw=2 sts=2 et:

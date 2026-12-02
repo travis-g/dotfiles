@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Append instead of overwrite history (shared defaults in ~/.sh.d/env)
+shopt -s histappend
+
+# Bash 4+; /bin/bash on macOS is 3.2
+shopt -s globstar 2>/dev/null
+
+# Update terminal dimensions
+shopt -s checkwinsize
+
+# Autocompletion
+if [[ ! -v BASH_COMPLETION_VERSINFO && -f /usr/share/bash-completion/bash_completion ]]; then
+  source /usr/share/bash-completion/bash_completion
+fi

@@ -5,7 +5,7 @@
 [Stow][stow] dotfiles into place:
 
 ```sh
-stow -S [PACKAGE]
+stow -v -t ~ -S [PACKAGE]
 ```
 
 [stow]: https://www.gnu.org/software/stow/ "GNU Stow"

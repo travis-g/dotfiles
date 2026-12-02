@@ -1,12 +1,14 @@
-# Join the default session if it exists, otherwise create it or join the
+#!/usr/bin/env bash
+
+# Join the default tmux session if it exists, otherwise create it or join the
 # specified session
 # Usage: t [session_name]
 t() {
-    local session="${1:-tmux}"
-    if ! tmux has-session -t "$session" 2>/dev/null; then
-        tmux new-session -d -s "$session"
-    fi
-    tmux attach-session -t "$session"
+  session="${1:-tmux}"
+  if ! tmux has-session -t "$session" 2>/dev/null; then
+    tmux new-session -d -s "$session"
+  fi
+  tmux attach-session -t "$session"
 }
 
 # Create a Tmux Dev Layout with editor, ai, and terminal
@@ -53,7 +55,6 @@ tide() {
 }
 
 # Create a Tmux Dev Square layout with editor, diff watch, terminal, and opencode
-# Usage: tids
 tids() {
   [[ -n $1 ]] && { echo "Usage: tids"; return 1; }
   [[ -z $TMUX ]] && { echo "You must start tmux to use tids."; return 1; }

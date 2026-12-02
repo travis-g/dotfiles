@@ -1,0 +1,34 @@
+#!/usr/bin/env sh
+# ~/.sh.d/env — environment shared by interactive bash and zsh (POSIX sh).
+
+# Editor used by sudo (EDITOR is set in ~/.profile)
+export SUDO_EDITOR="$EDITOR"
+
+# History — shared defaults; each shell adds its own persistence option
+# (bash: `shopt -s histappend` in ~/.bash.d/shell; zsh: `setopt append_history` in ~/.zshrc)
+export HISTSIZE=5000
+export HISTFILESIZE="$HISTSIZE"
+
+# Ignore duplicate commands and ones padded with spaces
+export HISTCONTROL=ignoreboth
+export HISTIGNORE="(ls|clear|exit|fc *)"
+export HISTORY_IGNORE="$HISTIGNORE"
+
+# Color man pages with bat
+export MANROFFOPT="-c"
+export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+
+export DECK_PATH="$HOME/.local/share/deck"
+export PATH="$DECK_PATH/bin:$PATH"
+
+export TRIES_PATH="$HOME/git/tries"
+
+# NVM (loaded in ~/.sh.d/init)
+export NVM_DIR="$HOME/.nvm"
+
+# pnpm
+export PNPM_HOME="$HOME/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac

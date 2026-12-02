@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 set meta-flag on
 set input-meta on
 set output-meta on
@@ -46,4 +47,4 @@ TAB: menu-complete
 # On first Tab, complete the common prefix before cycling candidates
 # set menu-complete-display-prefix on
 
-# vim: set ft=sh sts=2 sw=2 ts=2
+# vim: set ft=bash sts=2 sw=2 ts=2

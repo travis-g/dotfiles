@@ -1,0 +1,51 @@
+#!/usr/bin/env sh
+# ~/.sh.d/aliases — aliases shared by bash and zsh (POSIX sh).
+# Shared functions (and the aliases coupled to them) live in ~/.sh.d/functions.
+
+# Are you sure?
+alias rm='rm -i'
+alias cp='cp -vi'
+alias mv='mv -i'
+
+# Helpers/replacers
+alias mkdir='mkdir -p'
+
+# File system
+if command -v eza >/dev/null 2>&1; then
+  alias ls='eza -lh --group-directories-first'
+  alias lsa='ls -a'
+  alias lt='eza --tree --level=2 --long --git'
+  alias lta='lt -a'
+fi
+
+if command -v fzf >/dev/null 2>&1; then
+  alias ff="fzf --preview 'bat --style=numbers --color=always {}'"
+fi
+
+# Coloring
+alias dir='dir --color=auto'
+alias grep='grep --color=auto'
+alias fgrep='fgrep --color=auto'
+alias egrep='egrep --color=auto'
+
+# Compression
+alias decompress='tar -xzvf'
+
+# File conversions
+alias json2yaml="python3 -c 'import sys,yaml,json; j=json.loads(sys.stdin.read()); print(yaml.safe_dump(j))'" # https://gist.github.com/mboersma/1329671
+
+# Transform funcs
+alias rot13="tr 'A-Za-z' 'N-ZA-Mn-za-m'"
+alias rotnum="tr '0-9' '5-90-4'"
+
+# Media in terminal
+alias icat='kitty icat --align=left --z-index=-1'
+alias tplay='mpv --really-quiet --loop --profile=sw-fast --vo=tct --vo-tct-256=no'
+
+# Convenience
+alias roll='dice eval'
+
+# Annoyance
+alias mastoctl='madonctl'
+
+# vim: set ft=sh et sw=4 ts=4 sts=4:

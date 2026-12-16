@@ -42,7 +42,7 @@ export HOMEBREW_CASK_OPTS="--appdir=$HOME/Applications"
 export PATH="/usr/local/Cellar/:$PATH"
 
 # Rust toolchain
-export PATH="/usr/local/opt/rustup/bin:$PATH"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
 # opencode
 export PATH="$HOME/.opencode/bin:$PATH"

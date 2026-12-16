@@ -8,7 +8,11 @@ shopt -s globstar 2>/dev/null
 # Update terminal dimensions
 shopt -s checkwinsize
 
-# Autocompletion
-if [[ ! -v BASH_COMPLETION_VERSINFO && -f /usr/share/bash-completion/bash_completion ]]; then
-  source /usr/share/bash-completion/bash_completion
+# Autocompletion (bash 3.2 compatible: no [[ -v ]])
+if [[ -z "${BASH_COMPLETION_VERSINFO-}" ]]; then
+  if [[ -f /opt/homebrew/etc/profile.d/bash_completion.sh ]]; then
+    source /opt/homebrew/etc/profile.d/bash_completion.sh
+  elif [[ -f /usr/share/bash-completion/bash_completion ]]; then
+    source /usr/share/bash-completion/bash_completion
+  fi
 fi

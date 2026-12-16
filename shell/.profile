@@ -16,7 +16,7 @@ if command -v nvim >/dev/null 2>&1; then
 elif command -v vim >/dev/null 2>&1; then
   EDITOR="$(command -v vim)"
 else
-  EDITOR=/bin/vi
+  EDITOR="$(command -v vi)"
 fi
 export EDITOR
 export VISUAL="$EDITOR"

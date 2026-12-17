@@ -34,6 +34,10 @@ if command -v jj >/dev/null 2>&1; then
   eval "$(jj util completion "$shell")"
 fi
 
+if command -v opencode >/dev/null 2>&1; then
+  eval "$(opencode --completions "$shell")"
+fi
+
 # NVM (NVM_DIR is set in ~/.sh.d/env); nvm.sh is bash/zsh-only
 case "$shell" in
   bash|zsh)

@@ -44,6 +44,11 @@ export PATH="/usr/local/Cellar/:$PATH"
 # Rust toolchain
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
+# Homebrew (Linux)
+if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+  eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv sh)"
+fi
+
 # opencode
 export PATH="$HOME/.opencode/bin:$PATH"
 

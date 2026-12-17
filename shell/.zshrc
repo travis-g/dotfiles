@@ -15,7 +15,7 @@ zsh_syntax_highlighting=/usr/local/share/zsh-syntax-highlighting/zsh-syntax-high
 [[ -f "$zsh_syntax_highlighting" ]] && source "$zsh_syntax_highlighting"
 
 # Enable colored prompt. Completion (compinit) is run by oh-my-zsh below,
-# after its fpath setup — running it here too would double-initialize it.
+# or by the fallback if oh-my-zsh is not installed.
 autoload -U promptinit colors
 promptinit
 colors
@@ -25,7 +25,11 @@ export ZSH="$HOME/.oh-my-zsh"
 plugins=(
   # git
 )
-[ -d "$ZSH" ] && source $ZSH/oh-my-zsh.sh
+if [ -d "$ZSH" ]; then
+  source $ZSH/oh-my-zsh.sh
+else
+  autoload -Uz compinit && compinit
+fi
 
 # Keep history sizes aligned with ~/.sh.d/env (oh-my-zsh would otherwise override them)
 HISTSIZE=5000

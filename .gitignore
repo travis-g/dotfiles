@@ -1,4 +1,5 @@
 .DS_Store
 agents/.agents/.skill-lock.json
+!agents/.config/opencode/AGENTS.md
 
 vis.log

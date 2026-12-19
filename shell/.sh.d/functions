@@ -87,4 +87,37 @@ compress() {
   tar -czvf "${1%/}.tar.gz" "${1%/}"
 }
 
+# Weather from wttr.in
+wttr() {
+  local location cols token n i p
+  location=$(printf '%s' "${1-}" | tr ' ' '+')
+  [ "$#" -gt 0 ] && shift
+
+  if [ -z "$WTTR_PARAMS" ]; then
+    if [ -t 1 ] && [ "$(tput cols 2>/dev/null)" -lt 125 ] 2>/dev/null; then
+      WTTR_PARAMS="${WTTR_PARAMS}n"
+    fi
+    for token in $(locale LC_MEASUREMENT); do
+      case $token in
+        1) WTTR_PARAMS="${WTTR_PARAMS}m" ;;
+        2) WTTR_PARAMS="${WTTR_PARAMS}u" ;;
+      esac
+    done 2>/dev/null
+    export WTTR_PARAMS
+  fi
+
+  n=$#
+  for p in $WTTR_PARAMS; do
+    set -- "$@" --data-urlencode "$p"
+  done
+  i=0
+  while [ "$i" -lt "$n" ]; do
+    p=$1
+    set -- "$@" --data-urlencode "$p"
+    shift
+    i=$((i + 1))
+  done
+  curl -fGsS -H "Accept-Language: ${LANG%_*}" "$@" --compressed "wttr.in/${location}"
+}
+
 # vim: set ft=sh ts=2 sw=2 sts=2 et:

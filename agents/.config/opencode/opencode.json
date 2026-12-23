@@ -15,7 +15,9 @@
       "model": "opencode-go/kimi-k3.1-pro"
     }
   },
-  "plugins": [],
+  "plugins": [
+    "billion-context"
+  ],
   "compaction": {
     "auto": false
   },

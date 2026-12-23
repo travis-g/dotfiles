@@ -21,7 +21,7 @@ export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 export DECK_PATH="$HOME/.local/share/deck"
 export PATH="$DECK_PATH/bin:$PATH"
 
-export TRIES_PATH="$HOME/git/tries"
+export TRY_PATH="$HOME/scratch"
 
 # NVM (loaded in ~/.sh.d/init)
 export NVM_DIR="$HOME/.nvm"

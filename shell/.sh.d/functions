@@ -62,7 +62,7 @@ fi
 if command -v try >/dev/null 2>&1; then
   try() {
     unset -f try
-    eval "$(command try init "$HOME/git/tries")"
+    eval "$(command try init "${TRY_PATH:-$HOME/scratch}")"
     try "$@"
   }
 fi

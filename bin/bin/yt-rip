@@ -1,19 +1,74 @@
-#!/bin/sh
-set -eux
-: "${1:?no URL provided}"
+#!/usr/bin/env bash
+# Download URLs with yt-dlp and embed source metadata into flat MKV files.
+set -euo pipefail
 
-# Output template format
-# See: https://github.com/yt-dlp/yt-dlp?tab=readme-ov-file#output-template
-filename="%(playlist&{}|%{uploader})s/%(playlist_index&{} - |)s%(title)s [%(id)s] (%(upload_date)s).%(ext)s"
+usage() {
+    cat <<'EOF'
+Usage: yt-rip [-d DIR] URL...
 
-yt-dlp \
-    -o "$filename" \
-    --format-sort "res:1080,fps" \
-    --merge-output-format mkv \
-    --write-sub --write-auto-sub --sub-lang "en" \
-    --embed-chapters \
-    --sponsorblock-mark all \
-    --write-info-json \
-    --write-thumbnail \
-    --add-metadata \
-    "$1"
+Download each URL or playlist as flat MKV files and embed metadata, cover art,
+chapters, subtitles, source URL, video ID and the full info JSON. Without -d,
+files are written to the current directory.
+
+Options:
+  -d DIR  Write files to DIR (passed to yt-dlp as -P)
+  -h      Show this help and exit
+EOF
+}
+
+out_dir=
+while getopts ':d:h' opt; do
+    case "$opt" in
+        d) out_dir=$OPTARG ;;
+        h) usage; exit 0 ;;
+        :) printf 'yt-rip: option -%s requires an argument\n' "$OPTARG" >&2; usage >&2; exit 2 ;;
+        \?) printf 'yt-rip: unknown option -%s\n' "$OPTARG" >&2; usage >&2; exit 2 ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+if [ "$#" -eq 0 ]; then
+    usage >&2
+    exit 2
+fi
+
+for cmd in yt-dlp ffmpeg; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        printf 'yt-rip: %s is required\n' "$cmd" >&2
+        exit 1
+    fi
+done
+
+# Playlist entries become "<playlist> - S01E<index> - <title> [<id>].<ext>";
+# single videos fall through to "<title> [<id>].<ext>".
+filename='%(playlist_title&{} - |)s%(playlist_index&S01E{:02d} - |)s%(title)s [%(id)s].%(ext)s'
+
+args=(
+    --output "$filename"
+    --format-sort "res:1080,fps"
+    --merge-output-format mkv
+    --remux-video mkv
+    --windows-filenames
+    --embed-metadata
+    --embed-info-json
+    --embed-thumbnail
+    --convert-thumbnails jpg
+    --embed-chapters
+    --sponsorblock-mark all
+    --write-subs
+    --write-auto-subs
+    --sub-langs "en.*"
+    --embed-subs
+    --compat-options no-keep-subs
+    --parse-metadata 'webpage_url:%(meta_source_url)s'
+    --parse-metadata 'id:%(meta_video_id)s'
+    --parse-metadata '%(album,playlist_title|)s:%(meta_album)s'
+    --parse-metadata '%(album_artist,playlist_uploader,playlist_channel|)s:%(meta_album_artist)s'
+    --parse-metadata '%(track_number,playlist_index|)s:%(meta_track)s'
+)
+
+if [ -n "$out_dir" ]; then
+    args+=(--paths "$out_dir")
+fi
+
+exec yt-dlp "${args[@]}" -- "$@"

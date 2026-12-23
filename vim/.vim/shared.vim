@@ -13,6 +13,9 @@ filetype indent on
 " }}}
 
 " BEHAVIOR {{{
+set ignorecase
+set smartcase
+
 " backup files, don't .swp
 set noswapfile
 set directory^=$HOME/.vim/swap//

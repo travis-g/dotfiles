@@ -1,5 +1,5 @@
 ---
-name: leaf
+name: Leaf
 description: Use leaf, a terminal reader, code reviewer, whiteboard and (in Rex on macOS) WebKit browser and iOS or Android simulator pane, to show the person documents, web pages, diffs, pull requests and mobile apps, read the questions and comments they send back, and hand plans or changes to them for review. Use when the person mentions leaf, asks to read or show a PDF, EPUB, Markdown, HTML, Word, slide deck, spreadsheet, picture, article, diff or pull request in the terminal, wants something read aloud, wants to sketch on a whiteboard, wants to open a page or dev server in a browser pane, wants to see or drive an iOS or Android app in a simulator, or asks for their review.
 ---
 

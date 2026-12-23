@@ -1,5 +1,5 @@
 ---
-name: composite-commits
+name: Composite Commits
 description: Split uncommitted changes into one or more logical commits ("composite commits"), honoring repository-specific commit guidance when present. Use when the user asks to make composite commit(s), commit the working tree, or split changes into commits.
 ---
 

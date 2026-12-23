@@ -81,10 +81,16 @@ The task file lives at `"$(git rev-parse --path-format=absolute --git-common-dir
 - `** Risks` lists breaking changes, behavioral drift, and collisions.
 - `** Done when` items are observable, for example the project's test target is green, the build is clean, or a given parse or CLI result.
 
+### Track inbound change requests
+
+- Whenever the user sends an inbound request for a repository change (a bug fix, feature, refactor, documentation update, or similar), automatically record it as a task in `TODO.org` as part of handling that request; do not wait for an explicit request to add a task.
+- If an open task already covers the request, update that existing entry instead of adding a duplicate.
+- When the inbound request asks for the change, record the task and then do the requested work, updating the entry and marking it DONE once its Done-when checks pass. When the user only asks to add, update, find, or discuss a task, that task operation is a terminal operation: report it and stop; do not implement the task.
+
 ### Add a task
 
 - Resolve `$TODO` as described above and read it first to find duplicates and to select a non-conflicting `:ID:`.
-- Record only the tasks that the user asks for. Do not add your own backlog items.
+- Record only the tasks that come from the user's requests, including inbound change requests. Do not add your own backlog items.
 - Write the request from the user's words and from verified code inspection. Do not invent scope.
 - Append the entry at the end of the file. Never rewrite or reorder the other entries.
 - Re-read the new entry and confirm the heading, the drawer, and the checkboxes.
@@ -105,7 +111,7 @@ The task file lives at `"$(git rev-parse --path-format=absolute --git-common-dir
 
 ### Start implementing a task
 
-- Enter this workflow only when the user explicitly asks to implement or start this specific task. Adding, finding, or updating a task is a terminal operation; discussing, mapping, or planning a task is never an instruction to implement it.
+- Enter this workflow only when the user explicitly asks to implement or start this specific task, or when an inbound change request is itself the instruction to make the change. If the user only asks to add, update, find, or discuss a task, that is a terminal operation: report it and stop. Discussing, mapping, or planning a task is never an instruction to implement it.
 - Treat `** Request` as the spec and `** Plan` as the steps.
 - Check the current branch and do not start a task whose `:BRANCH:` names another branch unless the user says otherwise.
 - Re-verify every `file:line` reference against the current branch before you edit code. If the tree changed, update the entry first, then implement.

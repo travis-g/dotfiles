@@ -63,7 +63,7 @@ args=(
     --parse-metadata 'webpage_url:%(meta_source_url)s'
     --parse-metadata 'id:%(meta_video_id)s'
     --parse-metadata '%(album,playlist_title|)s:%(meta_album)s'
-    --parse-metadata '%(album_artist,playlist_uploader,playlist_channel|)s:%(meta_album_artist)s'
+    --parse-metadata '%(album_artist,playlist_uploader,playlist_channel,uploader,channel|)s:%(meta_album_artist)s'
     --parse-metadata '%(track_number,playlist_index|)s:%(meta_track)s'
 )
 

@@ -117,6 +117,15 @@ The task file lives at `"$(git rev-parse --path-format=absolute --git-common-dir
 - Re-verify every `file:line` reference against the current branch before you edit code. If the tree changed, update the entry first, then implement.
 - Finish by running the entry's Done-when checks.
 
+## Default Toolchains for New Projects
+
+Use these defaults for new projects unless the project needs something different. If you deviate, say why.
+
+- **Node/TypeScript**: Use pnpm for all JavaScript and TypeScript projects. Convert other lockfiles to pnpm. Use Node 24 and commit an `.nvmrc` containing `24`. Use TypeScript with `tsc --noEmit`, `node --test`, and `oxlint` as the default checks. Do not choose a framework, UI library, or application architecture by default; at project inception, use the `grilling` skill to settle those choices with the user.
+- **Go**: Use Go modules with a `Makefile` that provides build, format, vet, and test targets. Run `gofmt`, `go vet ./...`, and `go test -race ./...`. For TUI or interactive CLI projects, use Bubble Tea (`github.com/charmbracelet/bubbletea`) with Bubbles (`github.com/charmbracelet/bubbles`) and Lipgloss (`github.com/charmbracelet/lipgloss`).
+- **Python**: Do not treat Python as a default application stack. For ad-hoc scripts, smoke tests, and one-off tools, use `uv` (for example, `uv run --with websockets python script.py`) instead of `pip` or a persistent virtual environment.
+- **Shell/Bash**: Use Bash for small scripts and utilities. Start each script with `#!/usr/bin/env bash` and `set -euo pipefail`. Check scripts with `bash -n` and, when available, `shellcheck`.
+
 ## Development Guidelines
 
 ### Documentation

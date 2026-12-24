@@ -66,56 +66,18 @@ Before writing code that interacts with unfamiliar standard library packages or 
 
 ## TODO.org Task Tracking
 
-The task file lives at `"$(git rev-parse --path-format=absolute --git-common-dir)/TODO.org"`, shared by all branches and worktrees of one clone. Load the `todo-org` skill before you add, update, or find a task; the skill owns the entry format and the workflows. The rules below are binding.
+The task file lives at `"$(git rev-parse --path-format=absolute --git-common-dir)/TODO.org"`, shared by all branches and worktrees of one clone. `TODO.org` is a local tracking file in the Git common directory: never commit it and never copy it into the working tree. If an old repository-root `TODO.org` exists and the common-dir file does not, move it once. If both exist, stop and ask the user before merging; never overwrite. Use `--path-format=absolute`; a bare `--git-common-dir` returns a path relative to the current directory.
 
-`TODO.org` is a local tracking file in the Git common directory. Never commit it and never copy it into the working tree. If an old repository-root `TODO.org` exists and the common-dir file does not, move it once. If both exist, stop and ask the user before merging; never overwrite. Use `--path-format=absolute`; a bare `--git-common-dir` returns a path relative to the current directory.
+Load the `todo-org` skill before you add, update, or find a task; the skill owns the entry format, conventions, examples, and workflows. The rules below are binding.
 
-### File format
-
-- The file is org-mode. Use `*` headings, `:PROPERTIES:` drawers, and `- [ ]` checkboxes. Do not use Markdown syntax. Leave the `#+TITLE` and `#+STARTUP` lines intact.
-- Every task is one top-level heading: `* TODO <area>: <short imperative title>  :tag1:tag2:`, a `:PROPERTIES:` drawer with `:CREATED: [YYYY-MM-DD Day HH:MM]` and a unique kebab-case `:ID:`, then the sections `** Request`, `** Plan`, `** Risks`, and `** Done when`.
-- Tasks are repository-wide by default. Add an optional `:BRANCH: <name>` property when a task applies only to one branch; tasks without it apply to every branch.
-- `<area>` names the package or subject, for example `ast:`, `cli:`, or `docs:`. Tags are short and lowercase, for example `:bug:`, `:refactor:`, or `:docs:`.
-- `** Request` states what and why, and cites the symbols and paths that the implementation needs. Use org markup with line numbers, such as `~cmd/tool/main.go:35-45~`.
-- `** Plan` steps are numbered, concrete, and ordered. Each step names the file or command that it touches. The last step is a verification.
-- `** Risks` lists breaking changes, behavioral drift, and collisions.
-- `** Done when` items are observable, for example the project's test target is green, the build is clean, or a given parse or CLI result.
-
-### Track inbound change requests
-
-- Whenever the user sends an inbound request for a repository change (a bug fix, feature, refactor, documentation update, or similar), automatically record it as a task in `TODO.org` as part of handling that request; do not wait for an explicit request to add a task.
-- If an open task already covers the request, update that existing entry instead of adding a duplicate.
-- When the inbound request asks for the change, record the task and then do the requested work, updating the entry and marking it DONE once its Done-when checks pass. When the user only asks to add, update, find, or discuss a task, that task operation is a terminal operation: report it and stop; do not implement the task.
-
-### Add a task
-
-- Resolve `$TODO` as described above and read it first to find duplicates and to select a non-conflicting `:ID:`.
-- Record only the tasks that come from the user's requests, including inbound change requests. Do not add your own backlog items.
-- Write the request from the user's words and from verified code inspection. Do not invent scope.
-- Append the entry at the end of the file. Never rewrite or reorder the other entries.
-- Re-read the new entry and confirm the heading, the drawer, and the checkboxes.
-
-### Update a task
-
-- Change `- [ ]` to `- [X]` only for a condition that you verified with a test, a build, or a smoke run.
-- Add new findings to the existing section. Do not add a second entry for the same task.
-- Check the current branch with `git branch --show-current` and respect `:BRANCH:`. Re-anchor any stale `file:line` reference to the current branch before you update or start the work.
-- When all Done-when boxes are checked, change `TODO` to `DONE` and add `:CLOSED: [YYYY-MM-DD Day HH:MM]` to the drawer.
-- Delete an entry only with explicit user approval.
-
-### Find open tasks
-
-- `grep -n '^\* TODO' "$TODO"` lists the open tasks.
-- `grep -n '\[ \]' "$TODO"` lists the unchecked items.
-- Ignore entries whose `:BRANCH:` names a branch other than the current one; entries without `:BRANCH:` apply to every branch.
-
-### Start implementing a task
-
-- Enter this workflow only when the user explicitly asks to implement or start this specific task, or when an inbound change request is itself the instruction to make the change. If the user only asks to add, update, find, or discuss a task, that is a terminal operation: report it and stop. Discussing, mapping, or planning a task is never an instruction to implement it.
-- Treat `** Request` as the spec and `** Plan` as the steps.
-- Check the current branch and do not start a task whose `:BRANCH:` names another branch unless the user says otherwise.
-- Re-verify every `file:line` reference against the current branch before you edit code. If the tree changed, update the entry first, then implement.
-- Finish by running the entry's Done-when checks.
+- **Small tweaks skip TODO.org**: A small tweak has a single obvious intent, is mechanical, adds no new behavior, API, config, or design decision, and can be verified in the same turn with one check (for example, symbol renames or wording changes). File count does not decide this. Small tweaks leave no entry at all unless the user explicitly asks to record them.
+- **Inbound change requests**: Automatically record every non-trivial request for a repository change (bug fix, feature, refactor, documentation update, or similar) as a task in `TODO.org` as part of handling it; do not wait for an explicit request. Decide autonomously whether a request is a small tweak; do not ask the user just to classify it. Update an existing open task that covers the request instead of adding a duplicate.
+- **Fast path**: For tracked work completed and verified in the same turn, write no entry until checks pass, then append one `DONE` entry. If the turn ends before verification or the work grows beyond one turn, append or keep an open `TODO` entry with the current state before ending the turn.
+- **Explicit recording**: When the user asks to record a tweak, append it as `DONE` if already verified, or as an open `TODO` entry if not.
+- **Plan mode**: Small tweaks discussed in Plan mode are not recorded unless the user asks; non-trivial future work is recorded as an open `TODO` entry.
+- Record only tasks that come from user requests; do not add your own backlog items.
+- Adding, finding, or updating a task is a terminal operation: do the requested thing, report it, and stop. Discussing, mapping, or planning a task is never an instruction to implement it. Implement only when the user explicitly asks to implement or start that specific task, or when an inbound change request is itself the instruction to make the change.
+- Mark work done only with evidence from tests, builds, or smoke runs. Delete an entry only with explicit user approval.
 
 ## Default Toolchains for New Projects
 
